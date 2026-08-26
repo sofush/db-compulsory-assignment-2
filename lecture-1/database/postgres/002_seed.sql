@@ -15,5 +15,42 @@ insert into stops (id, city_id, name) values
     ('STOP-CENTRAL', 'CPH', 'Copenhagen Central Station')
 on conflict do nothing;
 
--- Add route_stops rows after deciding the key.
--- Add at least two trips per route on the same service date.
+insert into route_stops (route_id, stop_id, stop_sequence) values
+    ('LINE-M2', 'STOP-NORREPORT', 1),
+    ('LINE-M2', 'STOP-KONGENS-NYTORV', 2),
+    ('LINE-M2', 'STOP-NORREPORT', 3),
+    ('LINE-M2', 'STOP-AIRPORT', 4),
+    ('LINE-5C', 'STOP-NORREPORT', 1),
+    ('LINE-5C', 'STOP-CENTRAL', 2)
+on conflict do nothing;
+
+insert into trips (id, route_id, service_date, scheduled_departure_utc, status) values
+    (
+        'TRIP-M2-001',
+        'LINE-M2',
+        '2026-09-04',
+        '2026-09-04 14:00:00+00',
+        'scheduled'
+    ),
+    (
+        'TRIP-M2-002',
+        'LINE-M2',
+        '2026-09-04',
+        '2026-09-04 16:00:00+00',
+        'scheduled'
+    ),
+    (
+        'TRIP-5C-001',
+        'LINE-5C',
+        '2026-09-04',
+        '2026-09-04 14:30:00+00',
+        'scheduled'
+    ),
+    (
+        'TRIP-5C-002',
+        'LINE-5C',
+        '2026-09-04',
+        '2026-09-04 16:30:00+00',
+        'scheduled'
+    )
+on conflict do nothing;
