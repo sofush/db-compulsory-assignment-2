@@ -10,7 +10,17 @@ order by t.scheduled_departure_utc
 limit 20;
 
 -- Query 2: ordered route stops
--- TODO: join route_stops to stops and order by stop_sequence.
+select r.route_id, r.stop_id, s.name
+from route_stops r
+join stops s on r.stop_id = s.id
+where r.route_id = :route_id
+order by stop_sequence;
 
 -- Query 3: routes and trip count, including routes with zero trips
--- TODO: preserve routes with no matching trips for the supplied service date.
+select r.id, count(t) as trip_count
+from routes r
+left join trips t
+    on r.id = t.route_id
+    and t.status = 'scheduled'
+group by r.id
+order by trip_count;
