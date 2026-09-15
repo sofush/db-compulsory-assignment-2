@@ -17,8 +17,7 @@ INSERT INTO tickets (
     valid_from_utc,
     valid_to_utc,
     price,
-    currency,
-    product_code
+    currency
 )
 SELECT
     :ticket_id,
@@ -26,14 +25,11 @@ SELECT
     t.trip_id,
     :ticket_code,
     t.status,
-    p.id,
+    :product_id,
     t.valid_from_utc,
     t.valid_to_utc,
     t.price,
-    t.currency,
-    p.code
+    t.currency
 FROM tickets t
-         JOIN products p
-              ON p.id = :product_id
 WHERE t.id = 'TICKET-1';
 
