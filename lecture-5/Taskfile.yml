@@ -1,0 +1,15 @@
+version: '3'
+
+tasks:
+  file:
+    desc: Execute a MongoDB script by filename
+    preconditions:
+      - sh: '[ -n "{{.CLI_ARGS}}" ]'
+        msg: 'Usage: task file -- <filename>'
+    cmds:
+      - docker compose exec -T mongo mongosh --file /scripts/lecture05/{{.CLI_ARGS}}
+
+  reset:
+    desc: Reset the MongoDB database
+    cmds:
+      - docker compose exec -T mongo mongosh --quiet --file /scripts/lecture05/reset.js
