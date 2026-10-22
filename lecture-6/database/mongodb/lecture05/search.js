@@ -45,8 +45,8 @@ printjson(
     "CPH",
     "STOP-NORREPORT",
     "STOP-AIRPORT",
-    ISODate("2026-10-02T06:00:00Z"),
-    ISODate("2026-10-02T07:00:00Z"),
+    ISODate("2026-10-02T18:00:00Z"),
+    ISODate("2026-10-02T19:00:00Z"),
   ),
 );
 
@@ -71,27 +71,27 @@ printjson(
 //   },
 // ];
 
-printjson(
-  search(
-    "CPH",
-    "STOP-NORREPORT",
-    "STOP-AIRPORT",
-    ISODate("2026-10-02T06:00:00Z"),
-    ISODate("2026-10-02T06:20:00Z"),
-  ),
-);
+// printjson(
+//   search(
+//     "CPH",
+//     "STOP-NORREPORT",
+//     "STOP-AIRPORT",
+//     ISODate("2026-10-02T06:00:00Z"),
+//     ISODate("2026-10-02T06:20:00Z"),
+//   ),
+// );
 
 // []
 
-printjson(
-  search(
-    "CPH",
-    "STOP-NORREPORT",
-    "STOP-AIRPORT",
-    ISODate("2026-10-02T06:20:00Z"),
-    ISODate("2026-10-02T07:00:00Z"),
-  ),
-);
+// printjson(
+//   search(
+//     "CPH",
+//     "STOP-NORREPORT",
+//     "STOP-AIRPORT",
+//     ISODate("2026-10-02T06:20:00Z"),
+//     ISODate("2026-10-02T07:00:00Z"),
+//   ),
+// );
 
 // [
 //   {
@@ -114,15 +114,15 @@ printjson(
 //   },
 // ];
 
-printjson(
-  search(
-    "CPH",
-    "STOP-AIRPORT",
-    "STOP-NORREPORT",
-    ISODate("2026-10-02T06:00:00Z"),
-    ISODate("2026-10-02T07:00:00Z"),
-  ),
-);
+// printjson(
+//   search(
+//     "CPH",
+//     "STOP-AIRPORT",
+//     "STOP-NORREPORT",
+//     ISODate("2026-10-02T06:00:00Z"),
+//     ISODate("2026-10-02T07:00:00Z"),
+//   ),
+// );
 
 // [
 //   {
@@ -145,15 +145,15 @@ printjson(
 //   },
 // ];
 
-printjson(
-  search(
-    "CPH",
-    "STOP-NORREPORT",
-    "STOP-AIRPORT",
-    ISODate("2026-10-03T06:00:00Z"),
-    ISODate("2026-10-03T07:00:00Z"),
-  ),
-);
+// printjson(
+//   search(
+//     "CPH",
+//     "STOP-NORREPORT",
+//     "STOP-AIRPORT",
+//     ISODate("2026-10-03T06:00:00Z"),
+//     ISODate("2026-10-03T07:00:00Z"),
+//   ),
+// );
 
 // [
 //   {
@@ -176,14 +176,14 @@ printjson(
 //   },
 // ];
 
-printjson(
-  search(
-    "CPH",
-    "STOP-NORREPORT",
-    "STOP-NO-MATCH",
-    ISODate("2026-10-02T06:00:00Z"),
-    ISODate("2026-10-02T07:00:00Z"),
-  ),
-);
+// printjson(
+//   search(
+//     "CPH",
+//     "STOP-NORREPORT",
+//     "STOP-NO-MATCH",
+//     ISODate("2026-10-02T06:00:00Z"),
+//     ISODate("2026-10-02T07:00:00Z"),
+//   ),
+// );
 
 // []
