@@ -15,6 +15,7 @@ use chrono::{
     DateTime,
     Utc,
 };
+use mongodb::options::UpdateOptions;
 use mongodb::{
     Client,
     Collection,
@@ -77,9 +78,9 @@ pub struct Journey {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CachedValue {
-    schema_version: String,
-    cached_at: chrono::DateTime<Utc>,
-    journeys: Vec<Journey>,
+    pub schema_version: String,
+    pub cached_at: chrono::DateTime<Utc>,
+    pub journeys: Vec<Journey>,
 }
 
 pub struct MongoJourneySearch {
@@ -91,6 +92,7 @@ pub struct MongoJourneySearch {
 pub struct CachedJourneySearch<'a> {
     mongo: &'a mut MongoJourneySearch,
     redis: &'a mut redis::Connection,
+    expiry_seconds: u64,
 }
 
 impl<'a> CachedJourneySearch<'a> {
@@ -98,7 +100,23 @@ impl<'a> CachedJourneySearch<'a> {
         mongo: &'a mut MongoJourneySearch,
         redis: &'a mut redis::Connection,
     ) -> Self {
-        Self { mongo, redis }
+        Self {
+            mongo,
+            redis,
+            expiry_seconds: 20,
+        }
+    }
+
+    pub fn new_ex(
+        mongo: &'a mut MongoJourneySearch,
+        redis: &'a mut redis::Connection,
+        expiry_seconds: u64,
+    ) -> Self {
+        Self {
+            mongo,
+            redis,
+            expiry_seconds,
+        }
     }
 
     pub async fn fetch(
@@ -126,7 +144,7 @@ impl<'a> CachedJourneySearch<'a> {
         println!("mongo calls: {calls}");
 
         let value = serde_json::to_string(&cached_value)?;
-        let () = self.redis.set_ex(key, value, 20)?;
+        let () = self.redis.set_ex(key, value, self.expiry_seconds)?;
 
         Ok(cached_value)
     }
@@ -267,5 +285,33 @@ impl MongoJourneySearch {
             price,
             currency,
         })
+    }
+
+    pub async fn cancel_trips(&self) -> anyhow::Result<()> {
+        let filter = doc! {
+            "_id": {
+                "$regex": "^LAB05:"
+            },
+            "departures.tripId": "LAB05-T-OK",
+        };
+
+        let update = doc! {
+            "$set": {
+                "departures.$[trip].status": "Cancelled",
+            }
+        };
+
+        let options = UpdateOptions::builder()
+            .array_filters(vec![doc! {
+                "trip.tripId": "LAB05-T-OK",
+            }])
+            .build();
+
+        self.collection
+            .update_many(filter, update)
+            .with_options(options)
+            .await?;
+
+        Ok(())
     }
 }
