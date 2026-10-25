@@ -420,6 +420,63 @@ async fn task_7(con: &mut Connection) -> anyhow::Result<()> {
     Ok(())
 }
 
+async fn task_8(con: &mut Connection) -> anyhow::Result<()> {
+    // $ docker compose exec -T redis redis-cli SET availability:LAB06:TRIP-ONE 0 EX 60
+    //   docker compose exec -T redis redis-cli SET availability:LAB06:TRIP-TWO 10 EX 60
+    // OK
+    // OK
+    //
+    // $ docker compose exec -T redis redis-cli GET availability:LAB06:TRIP-ONE
+    //   docker compose exec -T redis redis-cli GET availability:LAB06:TRIP-TWO
+    // 0
+    // 10
+    //
+    // $ docker compose exec -T redis redis-cli DEL availability:LAB06:TRIP-ONE
+    // 1
+    //
+    // $ docker compose exec -T redis redis-cli GET availability:LAB06:TRIP-ONE
+    //   docker compose exec -T redis redis-cli GET availability:LAB06:TRIP-TWO
+    //
+    // 10
+
+    // Explain the difference between a missing value and a stored zero.
+    // Svar: en manglende værdi vil sige, at nøglen ikke findes. Et nul er en ægte værdi.
+
+    // $ docker compose exec -T redis redis-cli SET availability:LAB06:TRIP-ONE 1 EX 60
+    //   docker compose exec -T redis redis-cli --eval /scripts/lecture06/decrement_if_positive.lua availability:LAB06:TRIP-ONE
+    //   docker compose exec -T redis redis-cli --eval /scripts/lecture06/decrement_if_positive.lua availability:LAB06:TRIP-ONE
+    // OK
+    // 0
+    // -1
+
+    // $ docker compose exec -T redis redis-cli DEL availability:LAB06:TRIP-ONE
+    //   docker compose exec -T redis redis-cli --eval /scripts/lecture06/decrement_if_positive.lua availability:LAB06:TRIP-ONE
+    // 1
+    // availability unknown
+
+    // Did the script reserve a seat in PostgreSQL, create a ticket or take a payment?
+    // Svar: Scriptet ændrer kun værdier i cachen, ikke i Postgres
+    //
+    // Explain the difference between changing a Redis counter safely and completing a ticket purchase.
+    // Svar: ??
+
+    Ok(())
+}
+
+async fn task_9(con: &mut Connection) -> anyhow::Result<()> {
+    // Would you use these expiry times?
+    // Data 	                Proposed expiry
+    // Search results 	        30 minutes
+    // Route/day seat counts 	8 hours
+    // Route information 	24 hours
+    // Stop information 	24 hours
+
+    // Svar: Det kommer an på implementeringen og kravene, men umiddelbart vil
+    // jeg synes at det er for lang tid
+
+    todo!()
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let client = redis::Client::open("redis://127.0.0.1/")?;
@@ -429,7 +486,8 @@ async fn main() -> anyhow::Result<()> {
     // task_3(&mut con).await?;
     // task_4(&mut con).await?;
     // task_5(&mut con).await?;
-    task_7(&mut con).await?;
+    // task_7(&mut con).await?;
+    task_8(&mut con).await?;
 
     Ok(())
 }
