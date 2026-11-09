@@ -2,5 +2,6 @@
 -- Test one candidate at a time. Drop only indexes you created for this experiment.
 -- The primary-key index is part of the starting schema and must stay.
 
-create index idx_trips_route_id
-on lab08.trips (route_id);
+create index idx_trips_scheduled_route_departure
+on lab08.trips (route_id, scheduled_departure_utc, id)
+where status = 'Scheduled';
