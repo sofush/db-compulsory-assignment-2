@@ -27,7 +27,9 @@ Use the `Execution Time` from each of the five measured plans. Sort the five val
 
 | Read | Plain-table plan | Partitions actually accessed | Same result? |
 | --- | --- | --- | --- |
-| October count | | | |
-| Ticket 100 history | | | |
+| October count | Index Only Scan på `validations_plain_pkey` med interval på `validated_utc`. 40889 rækker, 198 buffere. 3.556 ms. | Kun `validations_oct` (Seq Scan med samme intervalfilter). 40889 rækker, 261 buffere. 3.951 ms. | Ja, begge finder 40889 events |
+| Ticket 100 history | Seq Scan på `validations_plain` med filter `ticket_id = 100`. 119988 rækker frasorteret, 12 matchet. Quicksort. 771 buffere. 3.207 ms. | `validations_sep`, `validations_oct` og `validations_nov` (Append over 3 Seq Scans med filter `ticket_id = 100`). 12 matchet. Quicksort. 766 buffere. 3.201 ms. | Ja, begge finder 12 events |
 
 Would you choose monthly partitions for reporting, ticket support, or monthly retention? Refer to the plans.
+
+Månedlig retention og månedsrapportering, fordi oktober-tællingen kun læser `validations_oct`. Ikke ticket support, da ticket 100 stadig scanner alle tre partitioner.
