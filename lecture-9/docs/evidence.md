@@ -26,3 +26,9 @@ SCHEMA NAME:  lab09
 TABLE NAME:  trips
 CONSTRAINT NAME:  trips_check
 LOCATION:  ExecConstraints, execMain.c:2074
+
+# Explain which statement makes the capacity decision. Why is reading availability first insufficient? Does a conditional update avoid waiting for another writer? What can a zero-row result tell you, and what can it not distinguish?
+
+Postgres bruger en row-level lås, så klient B skal vente på, at klient A afslutter ved enten COMMIT; eller ROLLBACK;
+
+En NULL-værdi fortæller, at reserved_seats ikke blev opdateret (kan skyldes trip id, trip status, eller kapaciteten).
