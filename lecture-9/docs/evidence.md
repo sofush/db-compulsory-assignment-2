@@ -1,0 +1,28 @@
+# Explain why two committed bookings can coexist with a reserved-seat count of one.
+
+Hver instans læser:
+
+```sql
+mobility_l09=*# \i /lab/sql/unsafe-read.sql
+Observed reserved_seats=0; can_book=t
+```
+
+De optæller begge reserved_seats (hvis værdi er nul) til 1.
+
+# Explain why BEGIN and COMMIT did not prevent this result, and why the counter's CHECK constraint accepted it.
+
+```sql
+CHECK (reserved_seats >= 0 AND reserved_seats <= capacity)
+```
+
+Denne constraint holder, da reserved_seats <= capacity er sandt (begge har en værdi på 1).
+
+# Efter "SET reserved_seats = reserved_seats + 1"
+
+mobility_l09=*# \i /lab/sql/variants/unsafe-write-fixed-reserved-seats.sql
+psql:/lab/sql/variants/unsafe-write-fixed-reserved-seats.sql:6: ERROR:  23514: new row for relation "trips" violates check constraint "trips_check"
+DETAIL:  Failing row contains (T-LAST, Scheduled, 1, 2).
+SCHEMA NAME:  lab09
+TABLE NAME:  trips
+CONSTRAINT NAME:  trips_check
+LOCATION:  ExecConstraints, execMain.c:2074
