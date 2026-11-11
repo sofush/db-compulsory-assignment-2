@@ -32,3 +32,15 @@ LOCATION:  ExecConstraints, execMain.c:2074
 Postgres bruger en row-level lås, så klient B skal vente på, at klient A afslutter ved enten COMMIT; eller ROLLBACK;
 
 En NULL-værdi fortæller, at reserved_seats ikke blev opdateret (kan skyldes trip id, trip status, eller kapaciteten).
+
+# Row lock: Which operations wait?
+
+B venter på A, hvis de begge prøver at skrive til den samme række.
+
+# Table lock: What concurrency do you lose even though the passengers want different trips?
+
+Hvis A låser hele tabellen, vil B skulle vente på A, selvom B forsøger at skrive til en helt anden række end A.
+
+# Advisory lock: Can the lock protect code that ignores the convention?
+
+Nej, en advisory lock kan ikke forhindre kode i at skrive til tabellen.
