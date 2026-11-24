@@ -10,9 +10,20 @@ public sealed class ReportWorkflow(
         ArgumentException.ThrowIfNullOrWhiteSpace(reportId);
         ArgumentNullException.ThrowIfNull(bytes);
 
+        var sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var rowCount = CountNewlines(bytes);
+
         receipts.Reserve(reportId);
 
-        return await storage.UploadAsync(destination, bytes);
+        var versionId = await storage.UploadAsync(destination, bytes);
+
+        if (string.IsNullOrWhiteSpace(versionId) || versionId is "null" or "None")
+            throw new InvalidOperationException("InvalidVersionId");
+
+        await receipts.WriteAsync(new ReportInput(
+            reportId, destination.Bucket, destination.Key, versionId, sha256, rowCount));
+
+        return versionId;
     }
 
     public async Task<string> PublishAsync(
@@ -20,23 +31,9 @@ public sealed class ReportWorkflow(
         byte[] bytes,
         string? supersedes)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(reportId);
-        ArgumentNullException.ThrowIfNull(bytes);
+        await StageAsync(reportId, bytes);
 
-        var versionId = await StageAsync(reportId, bytes);
-
-        var input = new ReportInput(
-            reportId,
-            destination.Bucket,
-            destination.Key,
-            versionId,
-            Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
-            CountRows(bytes));
-
-        await receipts.WriteAsync(input);
-        await catalogue.SaveAsync(input, supersedes);
-
-        return versionId;
+        return await RecoverAsync(reportId, supersedes);
     }
 
     public async Task<string> RecoverAsync(
@@ -101,7 +98,7 @@ public sealed class ReportWorkflow(
         var actualHash = Convert.ToHexString(
             SHA256.HashData(bytes)).ToLowerInvariant();
 
-        var actualRowCount = CountRows(bytes);
+        var actualRowCount = CountNewlines(bytes);
 
         return string.Equals(
                    actualHash,
@@ -112,16 +109,6 @@ public sealed class ReportWorkflow(
             : Verification.Mismatch;
     }
 
-    private static int CountRows(byte[] bytes)
-    {
-        if (bytes.Length == 0)
-            return 0;
-
-        var count = bytes.Count(value => value == (byte)'\n');
-
-        if (bytes[^1] != (byte)'\n')
-            count++;
-
-        return count;
-    }
+    private static int CountNewlines(byte[] bytes) =>
+        bytes.Count(value => value == (byte)'\n');
 }
