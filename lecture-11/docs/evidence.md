@@ -1,3 +1,12 @@
+# Trace the project boundaries
+
+S3:
+Program.cs -> ReportWorkflow.cs -> IReportObjectStore -> S3ReportObjectStore
+
+SQL:
+Program.cs -> ReportWorkflow.cs -> IReportCatalogue -> ReportCatalogue
+
+
 # Cloud Storage: evidence
 
 | Scenario | Prediction | Command, result and exit status | What changed in the catalogue and bucket? |
